@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  role      Role      @default(USER)
+  active    Boolean   @default(true)
+  contents  Content[]
+  logs      ActivityLog[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+enum Role {
+  USER
+  REVIEWER
+  VERIFIER
+  ADMIN
+}
+
+enum ContentStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  CHANGES_REQUESTED
+  PUBLISHED
+}
+
+model Content {
+  id          Int           @id @default(autoincrement())
+  title       String
+  description String
+  tags        String
+  status      ContentStatus @default(DRAFT)
+  user        User          @relation(fields: [userId], references: [id])
+  userId      Int
+  logs        ActivityLog[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model ActivityLog {
+  id          Int      @id @default(autoincrement())
+  action      String
+  content     Content  @relation(fields: [contentId], references: [id])
+  contentId   Int
+  performedBy User     @relation(fields: [performedById], references: [id])
+  performedById Int
+  createdAt   DateTime @default(now())
+}
